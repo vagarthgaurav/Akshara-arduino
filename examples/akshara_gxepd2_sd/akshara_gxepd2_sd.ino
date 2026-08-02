@@ -6,8 +6,8 @@
  * embedded in the file, stacked top-to-bottom.
  *
  * ── Prepare the SD card ───────────────────────────────────────────────────────
- *   Download a pre-built .aks file from the Releases page:
- *     https://github.com/vagarthgaurav/akshara/releases
+ *   Download a pre-built .aks file from the main repo:
+ *     https://github.com/vagarthgaurav/akshara/tree/main/fonts/generated
  *
  *   Copy the downloaded .aks file to the root of a FAT-formatted SD card
  *   and rename it to /noto_kannada_regular.aks.

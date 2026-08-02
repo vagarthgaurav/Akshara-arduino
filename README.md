@@ -10,7 +10,7 @@ Download the latest release ZIP from the [Releases](https://github.com/vagarthga
 
 ## Getting a `.aks` font file
 
-This library doesn't include or generate fonts; it only renders pre-shaped ones. No `.aks` files are shipped in this repo. To get one, use the `akshara-generator` tool in the [main repo](https://github.com/vagarthgaurav/akshara) to produce a `.aks` file for your script and font, or grab one of the pre-generated Noto Sans fonts from [`fonts/generated/<script>/`](https://github.com/vagarthgaurav/akshara/tree/main/fonts/generated) there.
+This library doesn't include or generate fonts; it only renders pre-shaped ones. No `.aks` files are shipped in this repo. To get one, use the [`akshara-generator`](https://github.com/vagarthgaurav/akshara-generator) tool to produce a `.aks` file for your script and font, or grab one of the pre-generated Noto Sans fonts from [`fonts/generated/<script>/`](https://github.com/vagarthgaurav/akshara/tree/main/fonts/generated) in the [main repo](https://github.com/vagarthgaurav/akshara).
 
 ## Load from SD card
 
@@ -18,7 +18,21 @@ Copy the generated `.aks` file to the root of a FAT-formatted SD card, then wire
 
 ## Bake the font into firmware flash (no SD card)
 
-For boards without an SD card, convert the `.aks` file to a C header using `aks2h.py` (in the main repo), then include it in your sketch and pass `NULL` as the read callback with the array pointer as `read_ud`. See `examples/akshara_gxepd2_flash/` for a complete example.
+For boards without an SD card, convert the `.aks` file to a C header using `aks2h.py`, then include it in your sketch and pass `NULL` as the read callback with the array pointer as `read_ud`. See `examples/akshara_gxepd2_flash/` for a complete example.
+
+## Supported languages
+
+| Script | Language | Pre-generated font |
+| ------ | -------- | ------------------- |
+| Kannada | ಕನ್ನಡ | Noto Sans Kannada |
+| Tamil | தமிழ் | Noto Sans Tamil |
+| Devanagari | Several | Noto Sans Devanagari |
+| Telugu | తెలుగు | Noto Sans Telugu |
+| Malayalam | മലയാളം | Noto Sans Malayalam |
+| Bengali | বাংলা | Noto Sans Bengali |
+| Gujarati | ગુજરાતી | Noto Sans Gujarati |
+
+Pre-generated headers for all seven scripts, at five sizes each (16–24 px), are bundled in [`src/fonts/`](src/fonts/).
 
 ## Supported display libraries
 
