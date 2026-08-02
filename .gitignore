@@ -1,0 +1,26 @@
+# Arduino IDE / arduino-cli build output
+build/
+*.hex
+*.elf
+*.bin
+*.map
+
+# PlatformIO
+.pio/
+.pioenvs/
+.piolibdeps/
+
+# Editor / IDE
+.vscode/
+*.swp
+*.swo
+
+# OS cruft
+.DS_Store
+Thumbs.db
+
+# Packaged release zips
+*.zip
+
+**/.recall/*
+**/.claude/*

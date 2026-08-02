@@ -10,7 +10,7 @@ Download the latest release ZIP from the [Releases](https://github.com/vagarthga
 
 ## Getting a `.aks` font file
 
-This library doesn't generate fonts — it only renders pre-shaped ones. Use the `akshara-generator` tool in the [main repo](https://github.com/vagarthgaurav/akshara) to produce a `.aks` file for your script and font, or use one of the pre-generated Noto Sans fonts under `fonts/generated/<script>/` there.
+This library doesn't include or generate fonts; it only renders pre-shaped ones. No `.aks` files are shipped in this repo. To get one, use the `akshara-generator` tool in the [main repo](https://github.com/vagarthgaurav/akshara) to produce a `.aks` file for your script and font, or grab one of the pre-generated Noto Sans fonts from [`fonts/generated/<script>/`](https://github.com/vagarthgaurav/akshara/tree/main/fonts/generated) there.
 
 ## Load from SD card
 
