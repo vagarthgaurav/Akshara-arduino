@@ -1,5 +1,5 @@
 /*
- * segmenter.c — UTF-8 decoder and akshara cluster segmenter.
+ * segmenter.c: UTF-8 decoder and akshara cluster segmenter.
  *
  * The segmenter is a greedy left-to-right state machine driven entirely by
  * the rule table loaded from the .aks file.  Adding a new script requires
@@ -24,8 +24,6 @@
 
 #include "aks_internal.h"
 #include <string.h>
-
-/* ── UTF-8 decoder ───────────────────────────────────────────────────────── */
 
 /*
  * Decode one codepoint from *p, advancing *p past the consumed bytes.
@@ -63,8 +61,6 @@ static int32_t utf8_next(const char **p)
 #define is_vowel_sign aks_is_vowel_sign
 #define is_modifier   aks_is_modifier
 
-/* ── Public segmenter ────────────────────────────────────────────────────── */
-
 int aks_segment_next(const char **utf8, const aks_rule_table_t *rules,
                      uint32_t cluster[6])
 {
@@ -77,18 +73,17 @@ int aks_segment_next(const char **utf8, const aks_rule_table_t *rules,
     if (first == AKS_ERR_INVALID_UTF8) return AKS_ERR_INVALID_UTF8;
 
     if (!is_consonant((uint32_t)first, rules)) {
-        /* Independent vowel, digit, ASCII, punctuation — single codepoint. */
+        /* Independent vowel, digit, ASCII, punctuation: single codepoint. */
         cluster[0] = (uint32_t)first;
         *utf8 = p;
         return 1;
     }
 
-    /* ── Consonant-headed cluster ─────────────────────────────────────── */
     int n = 0;
     cluster[n++] = (uint32_t)first;
 
     /* Greedily absorb (virama + consonant) pairs up to max_conjunct_depth.
-     * Stop early if the next pair would fill past the 4-slot key limit. */
+     * Stop early if the next pair would fill past the 6-slot key limit. */
     int depth = 0;
     while (depth < (int)rules->max_conjunct_depth) {
         if (n + 2 > 6) break;  /* no room for virama + consonant */
@@ -100,7 +95,7 @@ int aks_segment_next(const char **utf8, const aks_rule_table_t *rules,
 
         int32_t c2 = utf8_next(&p);
         if (c2 <= 0 || !is_consonant((uint32_t)c2, rules)) {
-            /* virama not followed by a consonant — not a conjunct bond. */
+            /* virama not followed by a consonant: not a conjunct bond. */
             p = save;
             break;
         }

@@ -8,8 +8,6 @@ extern "C" {
 #include <stdint.h>
 #include <stdbool.h>
 
-/* ── Error codes ─────────────────────────────────────────────────────────── */
-
 #define AKS_OK               0
 #define AKS_ERR_BAD_MAGIC   -1   /* file does not start with 0x414B5348 */
 #define AKS_ERR_BAD_VERSION -2   /* unsupported format version */
@@ -20,8 +18,6 @@ extern "C" {
 #define AKS_ERR_IO          -7   /* read callback returned error */
 #define AKS_ERR_NOT_FOUND   -8   /* requested size/weight not in file */
 
-/* ── Script IDs ──────────────────────────────────────────────────────────── */
-
 #define AKS_SCRIPT_KANNADA    0x01
 #define AKS_SCRIPT_TAMIL      0x02
 #define AKS_SCRIPT_DEVANAGARI 0x03
@@ -30,10 +26,10 @@ extern "C" {
 #define AKS_SCRIPT_BENGALI    0x06
 #define AKS_SCRIPT_GUJARATI   0x07
 
-/* ── .aks v3 file structures (packed; layout must match packer.py exactly) ── */
-
 /*
- * Header — 28 bytes.
+ * .aks v3 file structures (packed; layout must match packer.py exactly).
+ *
+ * Header: 28 bytes.
  *
  * File layout:
  *   [ Header              ]  28 bytes  (this struct)
@@ -60,7 +56,7 @@ typedef struct __attribute__((packed)) {
 } aks_header_t;              /* 28 bytes */
 
 /*
- * Rule table — 32 bytes.  Unchanged from v2.
+ * Rule table: 32 bytes. Unchanged from v2.
  * Script-specific segmentation parameters.  The generic segmenter reads these
  * at init so no firmware change is needed when adding a new script.
  */
@@ -77,10 +73,10 @@ typedef struct __attribute__((packed)) {
 } aks_rule_table_t;           /* 32 bytes */
 
 /*
- * Cluster key entry — 16 bytes (was 32 in v2).
+ * Cluster key entry: 16 bytes (was 32 in v2).
  *
  * Sorted lexicographically by cp[6] for binary search.
- * All Indic codepoints are in the BMP (U+0000–U+FFFF), so uint16_t suffices.
+ * All Indic codepoints are in the BMP (U+0000-U+FFFF), so uint16_t suffices.
  * comp_off is a byte offset from the file's comp_offset into the composition table.
  */
 typedef struct __attribute__((packed)) {
@@ -89,7 +85,7 @@ typedef struct __attribute__((packed)) {
 } aks_key_entry_t;            /* 16 bytes */
 
 /*
- * Composition entry — 8 bytes.
+ * Composition entry: 8 bytes.
  * Stored per-glyph within a cluster's composition block.
  * Positions are in font design units (size-independent); the MCU scales them
  * to pixels at render time via: pixels = du * size_px / upem  (truncated toward zero).
@@ -102,7 +98,7 @@ typedef struct __attribute__((packed)) {
 } aks_comp_entry_t;           /* 8 bytes */
 
 /*
- * Composition block header — 2 bytes, immediately followed by glyph_count ×
+ * Composition block header: 2 bytes, immediately followed by glyph_count ×
  * aks_comp_entry_t.  Accessed via: comp_offset + aks_key_entry_t.comp_off.
  */
 typedef struct __attribute__((packed)) {
@@ -111,7 +107,7 @@ typedef struct __attribute__((packed)) {
 } aks_comp_hdr_t;             /* 2 bytes */
 
 /*
- * Size+weight directory entry — 24 bytes.
+ * Size+weight directory entry: 24 bytes.
  *
  * Points to per-size glyph metrics, bitmap offsets, and the bitmap store.
  * Regular and Bold at the same pixel size have separate entries but share
@@ -133,7 +129,7 @@ typedef struct __attribute__((packed)) {
 } aks_size_entry_t;           /* 24 bytes */
 
 /*
- * Per-glyph metrics — 4 bytes.
+ * Per-glyph metrics: 4 bytes.
  * FreeType metrics for one glyph at a specific pixel size.
  * bearing_x = ft.bitmap_left  (signed: pen-to-bitmap-left, can be negative)
  * top_from_base = ft.bitmap_top  (signed: rows above baseline; negative = below)
@@ -144,8 +140,6 @@ typedef struct __attribute__((packed)) {
     int8_t   bearing_x;      /* ft.bitmap_left */
     int8_t   top_from_base;  /* ft.bitmap_top (positive = above baseline) */
 } aks_glyph_metrics_t;        /* 4 bytes */
-
-/* ── Callbacks (app-provided) ────────────────────────────────────────────── */
 
 /*
  * Read bytes from the .aks source.
@@ -167,29 +161,25 @@ typedef void (*aks_blit_fn)(int16_t x, int16_t y,
                              uint16_t w, uint16_t h,
                              uint8_t bpp, void *user_data);
 
-/* ── Context ─────────────────────────────────────────────────────────────── */
-
 typedef struct {
     aks_read_fn       read;
     void             *read_ud;
     aks_blit_fn       blit;
     void             *blit_ud;
-    /* internal — do not access directly */
+    /* internal, do not access directly */
     aks_header_t      _hdr;
     aks_rule_table_t  _rules;
     aks_size_entry_t  _size;   /* active size+weight entry */
 } akshara_ctx_t;
 
-/* ── C API ───────────────────────────────────────────────────────────────── */
-
 /*
  * Initialise context. Reads and validates header + rule table.
  * Selects the first size+weight entry in the file as the active size.
  *
- * read     — I/O callback for SD, LittleFS, FatFs, etc.
+ * read     : I/O callback for SD, LittleFS, FatFs, etc.
  *            Pass NULL when read_ud is a pointer to a const byte array in
  *            addressable memory (e.g. a .h file baked into flash via aks2h.py).
- * read_ud  — passed to read on every call; for the NULL-read case, pass
+ * read_ud  : passed to read on every call; for the NULL-read case, pass
  *            the font array pointer directly.
  *
  * Returns AKS_OK on success, AKS_ERR_* on failure.
@@ -234,8 +224,6 @@ int16_t akshara_measure(akshara_ctx_t *ctx, const char *utf8);
 #ifdef __cplusplus
 } /* extern "C" */
 
-/* ── C++ API ─────────────────────────────────────────────────────────────── */
-
 /*
  *   Akshara akshara(blit_gxepd2, &display);
  *
@@ -250,24 +238,18 @@ public:
     Akshara(aks_blit_fn blit, void *blit_ud)
         : _blit(blit), _blit_ud(blit_ud) {}
 
-    /* Load or switch font. Selects first size+weight by default.
-     * Pass NULL read with a const array pointer in read_ud for flash fonts. */
     int setFont(aks_read_fn read, void *read_ud) {
         return akshara_init(&_ctx, read, _blit, read_ud, _blit_ud);
     }
 
-    /* Select a specific size+weight from a multi-size file. */
     int selectSize(uint8_t size_px, uint8_t weight = 0) {
         return akshara_select_size(&_ctx, size_px, weight);
     }
 
-    /* Render a NUL-terminated UTF-8 string at (x, y).
-     * Returns the x position after the last cluster. */
     int16_t render(int16_t x, int16_t y, const char *utf8) {
         return akshara_render(&_ctx, x, y, utf8);
     }
 
-    /* Measure a UTF-8 string without rendering. Returns total advance width. */
     int16_t measure(const char *utf8) {
         return akshara_measure(&_ctx, utf8);
     }

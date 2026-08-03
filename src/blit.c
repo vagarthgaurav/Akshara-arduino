@@ -1,5 +1,5 @@
 /*
- * blit.c — layout engine, blit dispatcher, and OOV fallback.
+ * blit.c: layout engine, blit dispatcher, and OOV fallback.
  *
  * Implements akshara_render() and akshara_measure().
  *
@@ -118,16 +118,8 @@ static int16_t render_comp(akshara_ctx_t *ctx,
                           ctx->read_ud) != 0)
                 goto advance;
 
-            /* Compute exact screen position.
-             *
-             * blit_x = x + pen_x + hb_x_offset_px + bearing_x
-             * blit_y = y + baseline - top_from_base - hb_y_offset_px
-             *
-             * hb offsets are in design units; scale to pixels here.
-             * bearing_x is FreeType bitmap_left (pen → left edge of bitmap).
-             * top_from_base is FreeType bitmap_top (rows above baseline).
-             * hb_y_off is positive = up (HarfBuzz convention); subtract for screen y.
-             */
+            /* hb_y_off is positive = up (HarfBuzz convention); screen y grows
+             * downward, so it's subtracted rather than added below. */
             int16_t hb_x_px = du_to_px(ce.hb_x_off, sz->size_px, sz->upem);
             int16_t hb_y_px = du_to_px(ce.hb_y_off, sz->size_px, sz->upem);
             int32_t blit_x  = (int32_t)x + pen_x + (int32_t)hb_x_px
@@ -151,7 +143,7 @@ advance:
  * OOV fallback: try to render each codepoint in the cluster individually.
  *
  * A consonant immediately followed by a vowel sign or modifier is tried as a
- * two-codepoint pair first — standalone vowel signs have no .aks entry, only
+ * two-codepoint pair first, since standalone vowel signs have no .aks entry; only
  * consonant+sign pairs do.  This preserves the vowel sign on the second
  * consonant of an OOV conjunct (e.g. ಸ್ಕಾ falls back to ಸ + ್ + ಕಾ).
  * If the pair is also absent, both codepoints fall through to single lookups.
@@ -179,12 +171,10 @@ static int32_t oov_fallback(akshara_ctx_t *ctx, int32_t x, int16_t y,
         uint32_t single[6] = {cp, 0u, 0u, 0u, 0u, 0u};
         if (aks_lookup(ctx, single, &e) == AKS_OK)
             x += render_comp(ctx, (int16_t)x, y, e.comp_off, do_blit);
-        /* miss: skip silently — never show a missing-glyph box */
+        /* miss: skip silently, never show a missing-glyph box */
     }
     return x;
 }
-
-/* ── Public API ──────────────────────────────────────────────────────────── */
 
 int16_t akshara_render(akshara_ctx_t *ctx, int16_t x, int16_t y,
                       const char *utf8)
@@ -197,7 +187,7 @@ int16_t akshara_render(akshara_ctx_t *ctx, int16_t x, int16_t y,
     int n;
 
     while ((n = aks_segment_next(&p, &ctx->_rules, cluster)) != 0) {
-        if (n < 0) break;  /* malformed UTF-8 — stop silently */
+        if (n < 0) break;  /* malformed UTF-8: stop silently */
         aks_key_entry_t e;
         if (aks_lookup(ctx, cluster, &e) == AKS_OK)
             x_acc += render_comp(ctx, (int16_t)x_acc, y, e.comp_off, true);

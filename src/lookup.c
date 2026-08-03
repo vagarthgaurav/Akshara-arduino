@@ -1,5 +1,5 @@
 /*
- * lookup.c — binary search over the sorted cluster key table.
+ * lookup.c: binary search over the sorted cluster key table.
  *
  * The key table is never loaded into RAM.  Each step reads one 16-byte
  * aks_key_entry_t via ctx->read.  For 1424 clusters: ceil(log2(1424)) = 11
@@ -32,7 +32,7 @@ int aks_lookup(const akshara_ctx_t *ctx, const uint32_t cp[6],
                aks_key_entry_t *out)
 {
     if (ctx->_hdr.cluster_count == 0)
-        return AKS_ERR_NOT_FOUND;  /* empty table — miss */
+        return AKS_ERR_NOT_FOUND;  /* empty table, miss */
 
     uint32_t lo = 0;
     uint32_t hi = ctx->_hdr.cluster_count - 1;

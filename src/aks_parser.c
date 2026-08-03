@@ -1,5 +1,5 @@
 /*
- * aks_parser.c — header and rule table parsing; implements akshara_init(),
+ * aks_parser.c: header and rule table parsing; implements akshara_init(),
  *                akshara_set_font(), and akshara_select_size().
  *
  * On init: reads the 28-byte v3 header, validates it, reads the 32-byte rule
@@ -13,7 +13,7 @@
 #include <string.h>
 
 /* Verify packed struct sizes match what packer.py writes.
- * A mismatch means the C and Python layouts have diverged — catch it at
+ * A mismatch means the C and Python layouts have diverged; catch it at
  * compile time rather than silently producing garbage at runtime. */
 _Static_assert(sizeof(aks_header_t)        == 28, "aks_header_t must be 28 bytes");
 _Static_assert(sizeof(aks_rule_table_t)    == 32, "aks_rule_table_t must be 32 bytes");

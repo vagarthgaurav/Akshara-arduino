@@ -4,8 +4,6 @@
 #include "Akshara.h"
 #include <stdbool.h>
 
-/* ── Codepoint classifiers (shared by segmenter.c and blit.c) ────────────── */
-
 static inline bool aks_is_consonant(uint32_t cp, const aks_rule_table_t *r)
 {
     return cp >= r->consonant_start && cp <= r->consonant_end;
@@ -34,7 +32,7 @@ static inline bool aks_is_modifier(uint32_t cp, const aks_rule_table_t *r)
  * cluster[6] is filled with codepoints (zero-padded to 6 slots).
  *
  * Returns:
- *   1–6  : number of codepoints in the cluster
+ *   1-6  : number of codepoints in the cluster
  *   0    : end of string
  *   AKS_ERR_INVALID_UTF8 : malformed UTF-8
  */
@@ -47,7 +45,7 @@ int aks_segment_next(const char **utf8, const aks_rule_table_t *rules,
  *
  * Returns:
  *   AKS_OK            : hit; *out is filled with the matching aks_key_entry_t
- *   AKS_ERR_NOT_FOUND : miss (cluster not in table — OOV)
+ *   AKS_ERR_NOT_FOUND : miss (cluster not in table, OOV)
  *   AKS_ERR_IO        : read callback failed
  */
 int aks_lookup(const akshara_ctx_t *ctx, const uint32_t cp[6],
